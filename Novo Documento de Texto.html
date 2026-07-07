@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Album Selector</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI;
+}
+
+body{
+    background:#181818;
+    color:white;
+}
+
+header{
+    position:sticky;
+    top:0;
+    background:#242424;
+    padding:15px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+    z-index:100;
+}
+
+button{
+    padding:10px 18px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#2196F3;
+    color:white;
+    font-size:15px;
+}
+
+button:hover{
+    background:#1976D2;
+}
+
+#contador{
+    margin-left:auto;
+}
+
+#galeria{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:10px;
+    padding:10px;
+}
+
+.card{
+
+    background:#2a2a2a;
+
+    border-radius:10px;
+
+    overflow:hidden;
+
+    transition:.2s;
+
+}
+
+.card:hover{
+
+    transform:scale(1.02);
+
+}
+
+.card img{
+
+    width:100%;
+
+    height:220px;
+
+    object-fit:cover;
+
+    cursor:pointer;
+
+}
+
+.nome{
+
+    padding:8px;
+
+    text-align:center;
+
+    font-size:12px;
+
+}
+
+#viewer{
+
+display:none;
+
+position:fixed;
+
+inset:0;
+
+background:rgba(0,0,0,.95);
+
+justify-content:center;
+
+align-items:center;
+
+flex-direction:column;
+
+}
+
+#viewer img{
+
+max-width:95%;
+
+max-height:85%;
+
+}
+
+#fechar{
+
+position:absolute;
+
+top:20px;
+
+right:30px;
+
+font-size:40px;
+
+cursor:pointer;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<button onclick="document.getElementById('arquivos').click()">
+
+📂 Abrir Fotos
+
+</button>
+
+<input
+
+type="file"
+
+id="arquivos"
+
+multiple
+
+accept=".jpg,.jpeg,.png,.webp"
+
+style="display:none;">
+
+<div id="contador">
+
+0 Fotos
+
+</div>
+
+</header>
+
+<div id="galeria"></div>
+
+<div id="viewer">
+
+<div id="fechar" onclick="fechar()">
+
+✖
+
+</div>
+
+<img id="fotoGrande">
+
+</div>
+
+<script>
+
+let fotos=[];
+
+let atual=0;
+
+const input=document.getElementById("arquivos");
+
+input.onchange=e=>{
+
+const arquivos=[...e.target.files]
+
+.filter(a=>a.type.startsWith("image"))
+
+.sort((a,b)=>a.name.localeCompare(b.name));
+
+fotos=[];
+
+galeria.innerHTML="";
+
+arquivos.forEach((arquivo,i)=>{
+
+const url=URL.createObjectURL(arquivo);
+
+fotos.push(url);
+
+const card=document.createElement("div");
+
+card.className="card";
+
+card.innerHTML=`
+
+<img src="${url}" onclick="abrir(${i})">
+
+<div class="nome">${arquivo.name}</div>
+
+`;
+
+galeria.appendChild(card);
+
+});
+
+contador.innerHTML=arquivos.length+" Fotos";
+
+};
+
+function abrir(i){
+
+atual=i;
+
+fotoGrande.src=fotos[i];
+
+viewer.style.display="flex";
+
+}
+
+function fechar(){
+
+viewer.style.display="none";
+
+}
+
+document.addEventListener("keydown",e=>{
+
+if(viewer.style.display!="flex") return;
+
+if(e.key=="ArrowRight"){
+
+atual++;
+
+if(atual>=fotos.length)atual=0;
+
+fotoGrande.src=fotos[atual];
+
+}
+
+if(e.key=="ArrowLeft"){
+
+atual--;
+
+if(atual<0)atual=fotos.length-1;
+
+fotoGrande.src=fotos[atual];
+
+}
+
+if(e.key=="Escape")
+
+fechar();
+
+});
+
+</script>
+
+</body>
+
+</html>
